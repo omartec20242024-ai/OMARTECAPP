@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#050912">
+<meta name="apple-mobile-web-app-title" content="OmarTec">
+<title>OmarTec — Smartphones Maroc</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#050912;--surface:#0C1022;--card:rgba(255,255,255,0.045);--border:rgba(255,255,255,0.08);
+  --gold:#C9A84C;--gold-l:#E8C97A;--gold-dim:rgba(201,168,76,0.14);
+  --text:#EDE8DC;--muted:#7A7565;--wa:#25D366;--nav:66px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;font-size:14px}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .5s ease}
+#splash.out{opacity:0;pointer-events:none}
+.sp-logo{font-size:38px;font-weight:900;letter-spacing:5px;color:var(--text);animation:spIn .6s ease both}
+.sp-logo span{color:var(--gold)}
+.sp-sub{font-size:11px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;animation:spIn .6s .15s ease both}
+.sp-bar{width:56px;height:3px;background:rgba(255,255,255,.06);border-radius:2px;margin-top:24px;overflow:hidden;animation:spIn .6s .3s ease both}
+.sp-bar::after{content:'';display:block;height:100%;width:45%;background:linear-gradient(90deg,var(--gold),var(--gold-l));border-radius:2px;animation:barSlide 1s .5s ease-in-out infinite}
+@keyframes spIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes barSlide{0%{transform:translateX(-120%)}100%{transform:translateX(280%)}}
+
+/* APP SHELL */
+#app{position:fixed;inset:0;display:flex;flex-direction:column;opacity:0;transition:opacity .4s}
+#app.ready{opacity:1}
+
+/* HEADER */
+#hdr{flex-shrink:0;background:rgba(12,16,34,0.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.hdr-logo{font-size:19px;font-weight:900;letter-spacing:2.5px}
+.hdr-logo span{color:var(--gold)}
+.hdr-acts{display:flex;gap:6px}
+.hdr-btn{background:var(--card);border:1px solid var(--border);border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:all .15s}
+.hdr-btn:active{background:var(--gold-dim);color:var(--gold)}
+.hdr-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* MAIN */
+#main{flex:1;overflow:hidden;position:relative}
+.tab{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .22s,transform .22s;-webkit-overflow-scrolling:touch}
+.tab.on{opacity:1;pointer-events:auto;transform:none}
+.tab-body{padding-bottom:calc(var(--nav) + 20px + env(safe-area-inset-bottom,0px))}
+
+/* HOME */
+.home-hero{margin:14px;border-radius:22px;padding:24px 20px;position:relative;overflow:hidden;background:linear-gradient(135deg,#0E1530 0%,#0A1828 60%,#0C1020 100%)}
+.home-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 90% 80% at 85% 10%,rgba(201,168,76,.28) 0%,transparent 55%),radial-gradient(ellipse 50% 50% at 10% 90%,rgba(100,80,200,.12) 0%,transparent 50%)}
+.hero-tag{font-size:9px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;position:relative}
+.hero-h{font-size:24px;font-weight:800;line-height:1.2;position:relative;margin-bottom:6px}
+.hero-h em{color:var(--gold);font-style:normal}
+.hero-p{font-size:11px;color:var(--muted);line-height:1.6;position:relative;margin-bottom:18px}
+.hero-cta{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#000;font-size:12px;font-weight:700;padding:10px 20px;border-radius:12px;position:relative}
+.hero-badge-abs{position:absolute;top:16px;right:16px;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.25);border-radius:10px;padding:5px 10px;font-size:9px;color:var(--gold);font-weight:600}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:4px 14px 14px}
+.stat-c{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 10px;text-align:center}
+.stat-n{font-size:22px;font-weight:800;color:var(--gold);line-height:1}
+.stat-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-top:3px}
+
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 8px}
+.sec-ttl{font-size:14px;font-weight:700}
+.sec-more{font-size:11px;color:var(--gold);cursor:pointer}
+
+/* HORIZONTAL SCROLL */
+.h-sc{display:flex;gap:10px;overflow-x:auto;padding:0 14px 8px;scrollbar-width:none}
+.h-sc::-webkit-scrollbar{display:none}
+
+/* FEATURED CARD */
+.fc{flex-shrink:0;width:145px;background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer}
+.fc:active{transform:scale(.97)}
+.fc img{width:100%;height:115px;object-fit:contain;background:rgba(255,255,255,.025);padding:10px}
+.fc-b{padding:10px}
+.fc-brand{font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:.8px}
+.fc-name{font-size:12px;font-weight:600;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-price{font-size:13px;font-weight:800;color:var(--gold)}
+
+/* BRAND PILLS */
+.pills{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex-shrink:0;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:7px 14px;font-size:11px;cursor:pointer;transition:all .15s;color:var(--muted)}
+.pill.on{background:var(--gold-dim);border-color:rgba(201,168,76,.4);color:var(--gold);font-weight:600}
+
+/* PRODUCT GRID */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:0 11px 11px}
+
+/* PRODUCT CARD */
+.pc{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;position:relative;transition:transform .1s}
+.pc:active{transform:scale(.97)}
+.pc img{width:100%;height:128px;object-fit:contain;background:rgba(255,255,255,.025);padding:10px}
+.pc-bdg{position:absolute;top:7px;left:7px;font-size:8px;font-weight:700;padding:2px 7px;border-radius:6px;letter-spacing:.5px}
+.badge-hot{background:rgba(180,40,40,.25);color:#E86060;border:1px solid rgba(180,40,40,.3)}
+.badge-new{background:rgba(201,168,76,.15);color:var(--gold);border:1px solid rgba(201,168,76,.3)}
+.badge-used{background:rgba(120,90,20,.25);color:#D4A820;border:1px solid rgba(180,130,30,.3)}
+.badge-promo{background:rgba(37,160,80,.15);color:#5FCF80;border:1px solid rgba(37,160,80,.3)}
+.pc-b{padding:10px}
+.pc-brand{font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:.8px;margin-bottom:2px}
+.pc-name{font-size:12px;font-weight:600;line-height:1.35;margin-bottom:3px}
+.pc-specs{font-size:10px;color:var(--muted);line-height:1.4;margin-bottom:8px}
+.pc-foot{display:flex;align-items:center;justify-content:space-between}
+.pc-price{font-size:13px;font-weight:800;color:var(--gold)}
+.pc-wa{background:var(--wa);border:none;border-radius:8px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.pc-wa svg{width:15px;height:15px}
+
+/* BOTTOM NAV */
+#bnav{flex-shrink:0;background:rgba(12,16,34,0.97);backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px;cursor:pointer;gap:3px;position:relative;transition:all .15s}
+.ni svg{width:22px;height:22px;stroke:var(--muted);fill:none;stroke-width:1.8;transition:stroke .2s}
+.ni span{font-size:9px;color:var(--muted);transition:color .2s;font-weight:500}
+.ni.on svg{stroke:var(--gold)}
+.ni.on span{color:var(--gold)}
+.ni-dot{position:absolute;top:7px;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:0;transition:opacity .2s}
+.ni.on .ni-dot{opacity:1}
+
+/* PRODUCT MODAL */
+#modal{position:fixed;inset:0;z-index:800;pointer-events:none}
+#modal.on{pointer-events:auto}
+.m-back{position:absolute;inset:0;background:rgba(0,0,0,.75);opacity:0;transition:opacity .25s;backdrop-filter:blur(4px)}
+#modal.on .m-back{opacity:1}
+.m-sheet{position:absolute;bottom:0;left:0;right:0;background:var(--surface);border-radius:22px 22px 0 0;max-height:90vh;overflow-y:auto;transform:translateY(100%);transition:transform .32s cubic-bezier(.32,0,.55,1);padding-bottom:env(safe-area-inset-bottom,0px)}
+#modal.on .m-sheet{transform:translateY(0)}
+.m-handle{width:38px;height:4px;background:rgba(255,255,255,.12);border-radius:2px;margin:12px auto 0}
+.m-img{width:100%;height:230px;object-fit:contain;padding:20px;background:rgba(255,255,255,.02)}
+.m-body{padding:0 20px 24px}
+.m-brand{font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:4px}
+.m-name{font-size:21px;font-weight:800;margin-bottom:2px;line-height:1.2}
+.m-specs-short{font-size:12px;color:var(--muted);margin-bottom:10px}
+.m-price{font-size:26px;font-weight:900;color:var(--gold);margin-bottom:16px}
+.m-sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.m-si{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:11px;padding:11px}
+.m-sk{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.m-sv{font-size:12px;font-weight:600}
+.m-wa{width:100%;background:var(--wa);color:#fff;border:none;border-radius:14px;padding:16px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;font-family:inherit;letter-spacing:.3px}
+.m-wa svg{width:20px;height:20px}
+
+/* REPAIR */
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:11px}
+.ri{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer}
+.ri:active{opacity:.7}
+.ri-icon{font-size:30px;margin-bottom:8px}
+.ri-name{font-size:12px;font-weight:700;margin-bottom:4px}
+.ri-sub{font-size:10px;color:var(--muted);margin-bottom:6px}
+.ri-price{font-size:12px;color:var(--gold);font-weight:600}
+
+/* SEARCH */
+#srch{position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);display:none;align-items:flex-start;padding:calc(16px + env(safe-area-inset-top,0px)) 14px 0}
+#srch.on{display:flex}
+.srch-box{width:100%;background:var(--surface);border-radius:18px;border:1px solid var(--border);overflow:hidden;animation:srchIn .18s ease}
+@keyframes srchIn{from{opacity:0;transform:translateY(-10px) scale(.97)}to{opacity:1;transform:none}}
+.srch-bar{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.srch-bar svg{width:17px;height:17px;stroke:var(--gold);fill:none;stroke-width:2;flex-shrink:0}
+.srch-inp{flex:1;background:none;border:none;outline:none;font-size:15px;color:var(--text);font-family:inherit}
+.srch-inp::placeholder{color:var(--muted)}
+.srch-cancel{font-size:12px;color:var(--gold);cursor:pointer;font-weight:600;white-space:nowrap}
+.srch-res{max-height:58vh;overflow-y:auto}
+.srch-item{display:flex;align-items:center;gap:11px;padding:11px 16px;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer}
+.srch-item:last-child{border:none}
+.srch-item:active{background:rgba(255,255,255,.04)}
+.srch-item img{width:44px;height:44px;object-fit:contain;background:rgba(255,255,255,.04);border-radius:8px;flex-shrink:0}
+.srch-info{flex:1;min-width:0}
+.srch-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srch-sub{font-size:10px;color:var(--muted)}
+.srch-price{font-size:12px;font-weight:800;color:var(--gold);flex-shrink:0}
+.srch-hint{padding:24px;text-align:center;color:var(--muted);font-size:12px}
+.srch-cat{padding:8px 16px 2px;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+
+/* ACCESSORIES FULL WIDTH */
+.acc-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:0 11px 11px}
+
+/* CONTACT CARD */
+.contact-card{margin:14px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;text-align:center}
+.contact-logo{font-size:28px;font-weight:900;letter-spacing:3px;margin-bottom:6px}
+.contact-logo span{color:var(--gold)}
+.contact-p{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:20px}
+.contact-wa{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--wa);color:#fff;border:none;border-radius:14px;padding:15px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;width:100%;margin-bottom:12px}
+.contact-wa svg{width:20px;height:20px}
+.contact-info{font-size:11px;color:var(--muted);line-height:1.8}
+
+/* UTILS */
+.empty{padding:32px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="sp-logo">OMAR<span>TEC</span></div>
+  <div class="sp-sub">Smartphones · Maroc</div>
+  <div class="sp-bar"></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- HEADER -->
+  <div id="hdr">
+    <div class="hdr-logo">OMAR<span>TEC</span></div>
+    <div class="hdr-acts">
+      <div class="hdr-btn" onclick="openSrch()">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      </div>
+      <div class="hdr-btn" onclick="window.open('https://wa.me/212702919295','_blank')">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.37 5.07L2 22l5.07-1.35C8.5 21.51 10.22 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" fill="#25D366" stroke="none"/><path d="M17 14.8c-.3-.15-1.75-.87-2.02-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.79-1.68-2.09-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.6-.92-2.2-.24-.57-.49-.49-.67-.5H7.5c-.2 0-.52.07-.8.37s-1.2 1.13-1.2 2.63 1.12 2.95 1.27 3.15c.15.2 2.2 3.37 5.37 4.72.75.32 1.33.52 1.79.67.75.24 1.43.2 1.97.12.6-.09 1.75-.72 2-1.41.25-.69.25-1.28.17-1.41-.07-.12-.27-.19-.57-.34z" fill="#fff" stroke="none"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN TABS -->
+  <div id="main">
+
+    <!-- HOME -->
+    <div class="tab on" id="t-home">
+      <div class="tab-body">
+        <div class="home-hero">
+          <div class="hero-tag">⚡ N°1 Téléphones · Temara</div>
+          <div class="hero-h">Les meilleurs<br><em>smartphones</em><br>au Maroc</div>
+          <div class="hero-p">Neufs · Occasion · Accessoires · Réparation<br>Livraison 24h · Paiement à la livraison</div>
+          <div class="hero-cta" onclick="goTab('neufs')">Voir le catalogue →</div>
+          <div class="hero-badge-abs">600+ Produits</div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-c"><div class="stat-n">600+</div><div class="stat-l">Produits</div></div>
+          <div class="stat-c"><div class="stat-n">98%</div><div class="stat-l">Satisfaits</div></div>
+          <div class="stat-c"><div class="stat-n">24h</div><div class="stat-l">Livraison</div></div>
+        </div>
+        <div class="sec-hdr"><span class="sec-ttl">🔥 Top ventes</span><span class="sec-more" onclick="goTab('neufs')">Tout voir</span></div>
+        <div class="h-sc" id="home-top"></div>
+        <div class="sec-hdr"><span class="sec-ttl">♻️ Occasion certifiés</span><span class="sec-more" onclick="goTab('occasion')">Tout voir</span></div>
+        <div class="h-sc" id="home-occ"></div>
+        <div class="sec-hdr"><span class="sec-ttl">🎧 Accessoires</span><span class="sec-more" onclick="goTab('acc')">Tout voir</span></div>
+        <div class="h-sc" id="home-acc"></div>
+      </div>
+    </div>
+
+    <!-- NEUFS -->
+    <div class="tab" id="t-neufs">
+      <div class="tab-body">
+        <div class="pills" id="brand-pills"></div>
+        <div class="pgrid" id="grid-neufs"></div>
+      </div>
+    </div>
+
+    <!-- OCCASION -->
+    <div class="tab" id="t-occ">
+      <div class="tab-body">
+        <div style="padding:14px 14px 4px"><div style="font-size:13px;font-weight:700">♻️ Téléphones Occasion</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Certifiés · Garantie 3 mois OmarTec</div></div>
+        <div class="pgrid" id="grid-occ"></div>
+      </div>
+    </div>
+
+    <!-- ACCESSORIES -->
+    <div class="tab" id="t-acc">
+      <div class="tab-body">
+        <div style="padding:14px 14px 4px"><div style="font-size:13px;font-weight:700">🎧 Accessoires</div></div>
+        <div class="pgrid" id="grid-acc"></div>
+      </div>
+    </div>
+
+    <!-- REPAIR -->
+    <div class="tab" id="t-rep">
+      <div class="tab-body">
+        <div style="padding:14px 14px 4px"><div style="font-size:13px;font-weight:700">🔧 Centre de réparation</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Diagnostic gratuit · Réparation rapide</div></div>
+        <div class="rgrid">
+          <div class="ri" onclick="wa('Changement écran')"><div class="ri-icon">📱</div><div class="ri-name">Changement écran</div><div class="ri-sub">iPhone · Samsung · Xiaomi</div><div class="ri-price">À partir 200 DH</div></div>
+          <div class="ri" onclick="wa('Remplacement batterie')"><div class="ri-icon">🔋</div><div class="ri-name">Batterie</div><div class="ri-sub">Toutes marques</div><div class="ri-price">À partir 100 DH</div></div>
+          <div class="ri" onclick="wa('Réparation caméra')"><div class="ri-icon">📸</div><div class="ri-name">Caméra</div><div class="ri-sub">Avant et arrière</div><div class="ri-price">À partir 150 DH</div></div>
+          <div class="ri" onclick="wa('Connecteur charge')"><div class="ri-icon">⚡</div><div class="ri-name">Connecteur charge</div><div class="ri-sub">USB-C · Lightning</div><div class="ri-price">À partir 50 DH</div></div>
+          <div class="ri" onclick="wa('Récupération données')"><div class="ri-icon">💾</div><div class="ri-name">Récupération données</div><div class="ri-sub">Téléphone cassé</div><div class="ri-price">À partir 300 DH</div></div>
+          <div class="ri" onclick="wa('Diagnostic')"><div class="ri-icon">🔍</div><div class="ri-name">Diagnostic</div><div class="ri-sub">Problème inconnu</div><div class="ri-price" style="color:#5FCF80">Gratuit</div></div>
+        </div>
+        <div class="contact-card" style="margin-top:0">
+          <div class="contact-logo">OMAR<span>TEC</span></div>
+          <div class="contact-p">Votre spécialiste smartphones à Temara.<br>Ouvert 7j/7 · Temara, Maroc</div>
+          <button class="contact-wa" onclick="window.open('https://wa.me/212702919295','_blank')">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.37 5.07L2 22l5.07-1.35C8.5 21.51 10.22 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" fill="#fff"/><path d="M17 14.8c-.3-.15-1.75-.87-2.02-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.79-1.68-2.09-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.6-.92-2.2-.24-.57-.49-.49-.67-.5H7.5c-.2 0-.52.07-.8.37s-1.2 1.13-1.2 2.63 1.12 2.95 1.27 3.15c.15.2 2.2 3.37 5.37 4.72.75.32 1.33.52 1.79.67.75.24 1.43.2 1.97.12.6-.09 1.75-.72 2-1.41.25-.69.25-1.28.17-1.41-.07-.12-.27-.19-.57-.34z" fill="rgba(37,211,102,1)"/></svg>
+            Commander sur WhatsApp
+          </button>
+          <div class="contact-info">📍 Temara · 📞 0702 919 295<br>🚚 Livraison partout au Maroc · 💳 Paiement livraison</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- BOTTOM NAV -->
+  <div id="bnav">
+    <div class="ni on" data-tab="home" onclick="goTab('home')">
+      <div class="ni-dot"></div>
+      <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+      <span>Accueil</span>
+    </div>
+    <div class="ni" data-tab="neufs" onclick="goTab('neufs')">
+      <div class="ni-dot"></div>
+      <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/><circle cx="12" cy="17" r="1"/></svg>
+      <span>Neufs</span>
+    </div>
+    <div class="ni" data-tab="occasion" onclick="goTab('occasion')">
+      <div class="ni-dot"></div>
+      <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+      <span>Occasion</span>
+    </div>
+    <div class="ni" data-tab="acc" onclick="goTab('acc')">
+      <div class="ni-dot"></div>
+      <svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0118 0v6"/><path d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"/></svg>
+      <span>Accesso.</span>
+    </div>
+    <div class="ni" data-tab="rep" onclick="goTab('rep')">
+      <div class="ni-dot"></div>
+      <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+      <span>Répar.</span>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- PRODUCT MODAL -->
+<div id="modal">
+  <div class="m-back" onclick="closeModal()"></div>
+  <div class="m-sheet">
+    <div class="m-handle"></div>
+    <img class="m-img" id="m-img" src="" alt="" onerror="this.style.display='none'"/>
+    <div class="m-body">
+      <div class="m-brand" id="m-brand"></div>
+      <div class="m-name" id="m-name"></div>
+      <div class="m-specs-short" id="m-specs"></div>
+      <div class="m-price" id="m-price"></div>
+      <div class="m-sgrid" id="m-specs-grid"></div>
+      <button class="m-wa" id="m-wa-btn">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.37 5.07L2 22l5.07-1.35C8.5 21.51 10.22 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" fill="#fff"/><path d="M17 14.8c-.3-.15-1.75-.87-2.02-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.79-1.68-2.09-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.6-.92-2.2-.24-.57-.49-.49-.67-.5H7.5c-.2 0-.52.07-.8.37s-1.2 1.13-1.2 2.63 1.12 2.95 1.27 3.15c.15.2 2.2 3.37 5.37 4.72.75.32 1.33.52 1.79.67.75.24 1.43.2 1.97.12.6-.09 1.75-.72 2-1.41.25-.69.25-1.28.17-1.41-.07-.12-.27-.19-.57-.34z" fill="rgba(37,211,102,1)"/></svg>
+        Commander via WhatsApp
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div id="srch" onclick="closeSrchOut(event)">
+  <div class="srch-box">
+    <div class="srch-bar">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input class="srch-inp" id="srch-inp" placeholder="iPhone, Samsung, Xiaomi…" oninput="doSrch()" autocomplete="off"/>
+      <span class="srch-cancel" onclick="closeSrch()">Annuler</span>
+    </div>
+    <div class="srch-res" id="srch-res"><div class="srch-hint">Tapez pour rechercher…</div></div>
+  </div>
+</div>
+
+<script>
+const WA='212702919295';
+const _G='https://fdn2.gsmarena.com/vv/pics/';
+const IMG={
+  'ip16pm':_G+'apple/apple-iphone-16-pro-max-1.jpg','ip16p':_G+'apple/apple-iphone-16-pro-1.jpg',
+  'ip16':_G+'apple/apple-iphone-16-1.jpg','ip16plus':_G+'apple/apple-iphone-16-plus-1.jpg',
+  'ip15pm':_G+'apple/apple-iphone-15-pro-max-1.jpg','ip15':_G+'apple/apple-iphone-15-1.jpg',
+  'ip14pm':_G+'apple/apple-iphone-14-pro-max-1.jpg','ip14p':_G+'apple/apple-iphone-14-pro-1.jpg',
+  'ip14':_G+'apple/apple-iphone-14-1.jpg','ip13p':_G+'apple/apple-iphone-13-pro-1.jpg',
+  'ip13':_G+'apple/apple-iphone-13-1.jpg','ip12':_G+'apple/apple-iphone-12-1.jpg',
+  'ip11':_G+'apple/apple-iphone-11-1.jpg','ipse3':_G+'apple/apple-iphone-se-2022-1.jpg',
+  's25u':_G+'samsung/samsung-galaxy-s25-ultra-1.jpg','s25p':_G+'samsung/samsung-galaxy-s25plus-1.jpg',
+  's25':_G+'samsung/samsung-galaxy-s25-1.jpg','s24u':_G+'samsung/samsung-galaxy-s24-ultra-1.jpg',
+  's23u':_G+'samsung/samsung-galaxy-s23-ultra-1.jpg','s23fe':_G+'samsung/samsung-galaxy-s23-fe-1.jpg',
+  's23':_G+'samsung/samsung-galaxy-s23-1.jpg','a56':_G+'samsung/samsung-galaxy-a56-1.jpg',
+  'a55':_G+'samsung/samsung-galaxy-a55-1.jpg','a54':_G+'samsung/samsung-galaxy-a54-1.jpg',
+  'a36':_G+'samsung/samsung-galaxy-a36-1.jpg','a35':_G+'samsung/samsung-galaxy-a35-1.jpg',
+  'a25':_G+'samsung/samsung-galaxy-a25-1.jpg','a16':_G+'samsung/samsung-galaxy-a16-1.jpg',
+  'a15':_G+'samsung/samsung-galaxy-a15-1.jpg','a14':_G+'samsung/samsung-galaxy-a14-1.jpg',
+  'zfold6':_G+'samsung/samsung-galaxy-z-fold6-1.jpg','zfold5':_G+'samsung/samsung-galaxy-z-fold5-1.jpg',
+  'zflip6':_G+'samsung/samsung-galaxy-z-flip6-1.jpg','m55':_G+'samsung/samsung-galaxy-m55-1.jpg',
+  'magic7p':_G+'honor/honor-magic7-pro-1.jpg','magic6p':_G+'honor/honor-magic6-pro-1.jpg',
+  'honor200p':_G+'honor/honor-200-pro-1.jpg','honor200l':_G+'honor/honor-200-lite-1.jpg',
+  'honor90':_G+'honor/honor-90-1.jpg','honorx9c':_G+'honor/honor-x9c-1.jpg','honorx8b':_G+'honor/honor-x8b-1.jpg',
+  'hw70p':_G+'huawei/huawei-pura-70-pro-1.jpg','hw70':_G+'huawei/huawei-pura-70-1.jpg',
+  'hwmatex5':_G+'huawei/huawei-mate-x5-1.jpg','hwnova12':_G+'huawei/huawei-nova-12-1.jpg',
+  'nova12p':_G+'huawei/huawei-nova-12-pro-1.jpg',
+  'note40pp':_G+'infinix/infinix-note-40-pro-plus-5g-2.jpg','note40':_G+'infinix/infinix-note-40-1.jpg',
+  'zero40':_G+'infinix/infinix-zero-40-5g-1.jpg','zero30':_G+'infinix/infinix-zero-30-5g-1.jpg',
+  'hot50p':_G+'infinix/infinix-hot-50-pro-1.jpg','hot50':_G+'infinix/infinix-hot-50-1.jpg',
+  'hot40p':_G+'infinix/infinix-hot-40-pro-1.jpg','smart8p':_G+'infinix/infinix-smart-8-pro-1.jpg',
+  'findx8p':_G+'oppo/oppo-find-x8-pro-1.jpg','findx8':_G+'oppo/oppo-find-x8-1.jpg',
+  'reno13p':_G+'oppo/oppo-reno13-pro-cn-1.jpg','reno12p':_G+'oppo/oppo-reno12-pro-1.jpg',
+  'reno12':_G+'oppo/oppo-reno12-1.jpg','reno11p':_G+'oppo/oppo-reno11-pro-1.jpg',
+  'oppo_a3p':_G+'oppo/oppo-a3-pro-1.jpg','oppoa60':_G+'oppo/oppo-a60-1.jpg',
+  'op13':_G+'oneplus/oneplus-13-1.jpg','op13r':_G+'oneplus/oneplus-13r-1.jpg','nord4':_G+'oneplus/oneplus-nord-4-1.jpg',
+  'phantomv2':_G+'tecno/tecno-phantom-v-fold2-1.jpg','camon30p':_G+'tecno/tecno-camon-30-pro-1.jpg',
+  'camon30':_G+'tecno/tecno-camon-30-1.jpg','spark30p':_G+'tecno/tecno-spark-30-pro-1.jpg',
+  'spark30':_G+'tecno/tecno-spark-30-1.jpg','pova6p':_G+'tecno/tecno-pova-6-pro-1.jpg','pova6':_G+'tecno/tecno-pova-6-1.jpg',
+  'mi15u':_G+'xiaomi/xiaomi-15-ultra-1.jpg','mi14p':_G+'xiaomi/xiaomi-14-pro-1.jpg','mi14':_G+'xiaomi/xiaomi-14-1.jpg',
+  'rn14pp':_G+'xiaomi/xiaomi-redmi-note-14-pro-plus-1.jpg','rn14p':_G+'xiaomi/xiaomi-redmi-note-14-pro-1.jpg',
+  'rn14':_G+'xiaomi/xiaomi-redmi-note-14-1.jpg','rn13':_G+'xiaomi/xiaomi-redmi-note-13-1.jpg',
+  'rn13p_occ':_G+'xiaomi/xiaomi-redmi-note-13-pro-1.jpg','redmi14c':_G+'xiaomi/xiaomi-redmi-14c-1.jpg',
+  'redmi13c':_G+'xiaomi/xiaomi-redmi-13c-1.jpg','pocox6p':_G+'xiaomi/xiaomi-poco-x6-pro-1.jpg',
+  'pocom6p':_G+'xiaomi/xiaomi-poco-m6-pro-1.jpg',
+  'gt7p':_G+'realme/realme-gt7-pro-1.jpg','rgt6':_G+'realme/realme-gt6-1.jpg',
+  're14pp':_G+'realme/realme-14-pro-plus-1.jpg','re14p':_G+'realme/realme-14-pro-1.jpg',
+  're14':_G+'realme/realme-14-1.jpg','narzo70p':_G+'realme/realme-narzo-70-pro-1.jpg',
+  'rmc75':_G+'realme/realme-c75-1.jpg','rc65':_G+'realme/realme-c65-1.jpg',
+  'itelp65':_G+'itel/itel-p65-1.jpg','itelp55':_G+'itel/itel-p55-1.jpg',
+  'itels25':_G+'itel/itel-s25-1.jpg','itela90':_G+'itel/itel-a90-1.jpg','itela70':_G+'itel/itel-a70-1.jpg',
+  'acc_coque':'https://storage.micromagma.ma/micromagma/38fe8010-b3d6-42ce-bf5b-bd4cb1615e1a.jpeg',
+  'acc_verre':'https://storage.micromagma.ma/micromagma/312ad0144b73dacd0eb5214f14b85d6f.jpg',
+  'acc':'https://storage.micromagma.ma/micromagma/80e6d834-2fb7-46e1-9462-d9a72745cf92.jpg',
+  'acc_earbuds':'https://storage.micromagma.ma/micromagma/77c9695a-0f65-4cbf-9d1d-48218b6fcb7b.jpg',
+  'oraimo_freepods_neo':'https://cdn-img.oraimo.com/KE/product/2024/06/20/OTW-330S-black.png',
+  'oraimo_spacebuds_air':'https://cdn-img.oraimo.com/MA/product/2025/10/20/OTW-324S-Product-New.png',
+  'oraimo_spacebuds_airplus':'https://cdn-img.oraimo.com/MA/product/2025/10/11/OTW-323SP-Total.png',
+  'oraimo_traveler12':'https://cdn-img.oraimo.com/KE/product/2024/09/03/OPB-1205N.png',
+  'oraimo_powernova':'https://cdn-img.oraimo.com/GH/product/2025/07/03/oraimo-power-bank-powernova-q21-opb-7200q.png',
+  'oraimo_powergaN':'https://cdn-img.oraimo.com/MA/product/2026/01/23/OCW-5451ECC.png',
+};
+
+function imgSrc(p){return p.imgurl||IMG[p.img]||'';}
+function waLink(n,pr){return`https://wa.me/${WA}?text=${encodeURIComponent('Bonjour OmarTec, je suis intéressé(e) par : '+n+' - '+pr+'. Merci!')}`;}
+function wa(s){window.open(`https://wa.me/${WA}?text=${encodeURIComponent('Bonjour OmarTec, réparation : '+s+'. Devis?')}`,'_blank');}
+
+const neufs=[
+  {id:'n0',brand:'Apple',name:'iPhone 16 Pro Max',specs:'256 Go · 6.9" · A18 Pro · 5G',price:'14 900 DH',badge:'badge-hot',btext:'TOP',img:'ip16pm',detail:[['Écran','6.9" ProMotion OLED'],['Processeur','Apple A18 Pro'],['RAM','8 Go'],['Stockage','256 Go'],['Caméra','48+48+12 MP'],['Batterie','4 685 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n1',brand:'Apple',name:'iPhone 16 Pro',specs:'128 Go · 6.3" · A18 Pro · 5G',price:'12 500 DH',badge:'badge-new',btext:'NOUVEAU',img:'ip16p',detail:[['Écran','6.3" ProMotion OLED'],['Processeur','Apple A18 Pro'],['RAM','8 Go'],['Stockage','128 Go'],['Caméra','48+48+12 MP'],['Batterie','3 582 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n2',brand:'Apple',name:'iPhone 16',specs:'128 Go · 6.1" · A18 · 5G',price:'9 500 DH',badge:'badge-new',btext:'NOUVEAU',img:'ip16',detail:[['Écran','6.1" OLED'],['Processeur','Apple A18'],['RAM','8 Go'],['Stockage','128 Go'],['Caméra','48+12 MP'],['Batterie','3 561 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n3',brand:'Apple',name:'iPhone 15 Pro Max',specs:'256 Go · 6.7" · A17 Pro · 5G',price:'13 200 DH',badge:'badge-new',btext:'DISPO',img:'ip15pm',detail:[['Écran','6.7" ProMotion OLED'],['Processeur','Apple A17 Pro'],['RAM','8 Go'],['Stockage','256 Go'],['Caméra','48+12+12 MP'],['Batterie','4 422 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n4',brand:'Apple',name:'iPhone 15',specs:'128 Go · 6.1" · A16 · 5G',price:'8 500 DH',badge:'badge-new',btext:'DISPO',img:'ip15',detail:[['Écran','6.1" Super Retina OLED'],['Processeur','Apple A16 Bionic'],['RAM','6 Go'],['Stockage','128 Go'],['Caméra','48+12 MP'],['Batterie','3 877 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n5',brand:'Apple',name:'iPhone 16 Plus',specs:'128 Go · 6.7" · A18 · 5G',price:'10 800 DH',badge:'badge-new',btext:'NOUVEAU',img:'ip16plus',detail:[['Écran','6.7" Super Retina OLED'],['Processeur','Apple A18'],['RAM','8 Go'],['Stockage','128 Go'],['Caméra','48+12 MP'],['Batterie','4 674 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n6',brand:'Apple',name:'iPhone SE 3',specs:'64 Go · 4.7" · A15 · 5G',price:'3 200 DH',badge:'badge-new',btext:'COMPACT',img:'ipse3',detail:[['Écran','4.7" Retina IPS'],['Processeur','Apple A15 Bionic'],['RAM','4 Go'],['Stockage','64 Go'],['Caméra','12 MP'],['Batterie','2 018 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n7',brand:'Samsung',name:'Galaxy S25 Ultra',specs:'256 Go · 6.9" · S Pen · 5G',price:'14 500 DH',badge:'badge-hot',btext:'TOP',img:'s25u',detail:[['Écran','6.9" Dynamic AMOLED 2X'],['Processeur','Snapdragon 8 Elite'],['RAM','12 Go'],['Stockage','256 Go'],['Caméra','200+50+10+12 MP'],['S Pen','Intégré'],['Batterie','5 000 mAh'],['Réseau','5G']]},
+  {id:'n8',brand:'Samsung',name:'Galaxy S25+',specs:'256 Go · 6.7" · 5G',price:'10 900 DH',badge:'badge-new',btext:'NOUVEAU',img:'s25p',detail:[['Écran','6.7" Dynamic AMOLED 2X'],['Processeur','Snapdragon 8 Elite'],['RAM','12 Go'],['Stockage','256 Go'],['Caméra','50+12+10 MP'],['Batterie','4 900 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n9',brand:'Samsung',name:'Galaxy S25',specs:'128 Go · 6.2" · 5G',price:'8 900 DH',badge:'badge-new',btext:'NOUVEAU',img:'s25',detail:[['Écran','6.2" Dynamic AMOLED 2X'],['Processeur','Snapdragon 8 Elite'],['RAM','12 Go'],['Stockage','128 Go'],['Caméra','50+12+10 MP'],['Batterie','4 000 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n10',brand:'Samsung',name:'Galaxy A56',specs:'256 Go · 6.7" · 5G',price:'4 200 DH',badge:'badge-new',btext:'NOUVEAU',img:'a56',detail:[['Écran','6.7" Super AMOLED 120Hz'],['Processeur','Exynos 1580'],['RAM','8 Go'],['Stockage','256 Go'],['Caméra','50+12+5 MP'],['Batterie','5 000 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n11',brand:'Samsung',name:'Galaxy A36',specs:'128 Go · 6.6" · 5G',price:'2 900 DH',badge:'badge-new',btext:'NOUVEAU',img:'a36',detail:[['Écran','6.6" Super AMOLED 120Hz'],['Processeur','Snapdragon 6 Gen 3'],['RAM','8 Go'],['Stockage','128 Go'],['Caméra','50+8+5 MP'],['Batterie','5 000 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n12',brand:'Samsung',name:'Galaxy A55',specs:'256 Go · 6.6" · 5G',price:'3 200 DH',badge:'badge-new',btext:'NOUVEAU',img:'a55',detail:[['Écran','6.6" Super AMOLED 120Hz'],['Processeur','Exynos 1480'],['RAM','8 Go'],['Stockage','256 Go'],['Caméra','50+12+5 MP'],['Batterie','5 000 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n13',brand:'Samsung',name:'Galaxy A35',specs:'128 Go · 6.6" · 5G',price:'2 100 DH',badge:'badge-new',btext:'NOUVEAU',img:'a35',detail:[['Écran','6.6" Super AMOLED 120Hz'],['Processeur','Exynos 1380'],['RAM','6 Go'],['Stockage','128 Go'],['Caméra','50+8+5 MP'],['Batterie','5 000 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n14',brand:'Samsung',name:'Galaxy A25',specs:'128 Go · 6.5" · 5G',price:'1 700 DH',badge:'badge-new',btext:'NOUVEAU',img:'a25',detail:[['Écran','6.5" Super AMOLED 120Hz'],['Processeur','Exynos 1280'],['RAM','6 Go'],['Stockage','128 Go'],['Caméra','50+8+2 MP'],['Batterie','5 000 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n15',brand:'Samsung',name:'Galaxy A16',specs:'128 Go · 6.7" · 4G',price:'1 600 DH',badge:'badge-new',btext:'ENTRÉE',img:'a16',detail:[['Écran','6.7" Super AMOLED 90Hz'],['Processeur','Exynos 1330'],['RAM','4 Go'],['Stockage','128 Go'],['Caméra','50+5+2 MP'],['Batterie','5 000 mAh'],['Réseau','4G'],['Garantie','1 an']]},
+  {id:'n16',brand:'Samsung',name:'Galaxy A15',specs:'128 Go · 6.5" · 4G',price:'1 200 DH',badge:'badge-new',btext:'ENTRÉE',img:'a15',detail:[['Écran','6.5" Super AMOLED 90Hz'],['Processeur','Helio G99'],['RAM','4 Go'],['Stockage','128 Go'],['Caméra','50+5+2 MP'],['Batterie','5 000 mAh'],['Réseau','4G'],['Garantie','1 an']]},
+  {id:'n17',brand:'Samsung',name:'Galaxy A14',specs:'64 Go · 6.6" · 4G',price:'900 DH',badge:'badge-new',btext:'ENTRÉE',img:'a14',detail:[['Écran','6.6" PLS IPS'],['Processeur','Exynos 850'],['RAM','4 Go'],['Stockage','64 Go'],['Caméra','50+5+2 MP'],['Batterie','5 000 mAh'],['Réseau','4G'],['Garantie','1 an']]},
+  {id:'n18',brand:'Samsung',name:'Galaxy Z Fold 6',specs:'256 Go · Pliable · 5G',price:'19 900 DH',badge:'badge-hot',btext:'PLIABLE',img:'zfold6',detail:[['Écran ext.','6.3" Dynamic AMOLED'],['Écran int.','7.6" QXGA+ AMOLED'],['Processeur','Snapdragon 8 Gen 3'],['RAM','12 Go'],['Stockage','256 Go'],['Batterie','4 400 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n19',brand:'Samsung',name:'Galaxy Z Flip 6',specs:'256 Go · Pliable · 5G',price:'11 500 DH',badge:'badge-hot',btext:'PLIABLE',img:'zflip6',detail:[['Écran ext.','3.4" Super AMOLED'],['Écran int.','6.7" Dynamic AMOLED 120Hz'],['Processeur','Snapdragon 8 Gen 3'],['RAM','12 Go'],['Stockage','256 Go'],['Batterie','4 000 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n20',brand:'Honor',name:'Honor Magic 7 Pro',specs:'512 Go · 6.8" · 5G',price:'9 800 DH',badge:'badge-new',btext:'NOUVEAU',img:'magic7p',detail:[['Écran','6.8" LTPO AMOLED 120Hz'],['Processeur','Kirin 9020'],['RAM','12 Go'],['Stockage','512 Go'],['Caméra','50+200+12 MP'],['Batterie','5 600 mAh'],['Charge','100W'],['Réseau','5G']]},
+  {id:'n21',brand:'Honor',name:'Honor 200 Pro',specs:'512 Go · 6.78" · 5G',price:'6 500 DH',badge:'badge-new',btext:'PORTRAIT',img:'honor200p',detail:[['Écran','6.78" OLED 120Hz'],['Processeur','Snapdragon 8s Gen 3'],['RAM','12 Go'],['Stockage','512 Go'],['Caméra','50+180+12 MP'],['Batterie','5 200 mAh'],['Charge','100W'],['Réseau','5G']]},
+  {id:'n22',brand:'Honor',name:'Honor X9c',specs:'256 Go · 6.78" · 5G',price:'2 800 DH',badge:'badge-new',btext:'NOUVEAU',img:'honorx9c',detail:[['Écran','6.78" OLED 120Hz'],['Processeur','Snapdragon 6 Gen 1'],['RAM','8 Go'],['Stockage','256 Go'],['Caméra','108+5 MP'],['Batterie','6 600 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n23',brand:'Honor',name:'Honor Magic 6 Pro',specs:'512 Go · 6.8" · 5G',price:'7 800 DH',badge:'badge-new',btext:'DISPO',img:'magic6p',detail:[['Écran','6.8" LTPO OLED 120Hz'],['Processeur','Snapdragon 8 Gen 3'],['RAM','12 Go'],['Stockage','512 Go'],['Caméra','50+180+12 MP'],['Batterie','5 600 mAh'],['Charge','80W'],['Réseau','5G']]},
+  {id:'n24',brand:'Honor',name:'Honor 200 Lite',specs:'256 Go · 6.7" · 5G',price:'2 200 DH',badge:'badge-new',btext:'NOUVEAU',img:'honor200l',detail:[['Écran','6.7" OLED 90Hz'],['Processeur','Snapdragon 4 Gen 2'],['RAM','8 Go'],['Stockage','256 Go'],['Caméra','108+5+2 MP'],['Batterie','4 500 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n25',brand:'Honor',name:'Huawei Nova 12 Pro',specs:'256 Go · 6.76" · 4G',price:'4 200 DH',badge:'badge-new',btext:'NOUVEAU',img:'nova12p',detail:[['Écran','6.76" OLED 120Hz'],['Processeur','Snapdragon 778G'],['RAM','8 Go'],['Stockage','256 Go'],['Caméra avant','60 MP'],['Caméra arrière','50+8 MP'],['Batterie','4 600 mAh'],['Réseau','4G']]},
+  {id:'n26',brand:'Honor',name:'Huawei Pura 70 Pro',specs:'256 Go · 6.8" · 4G',price:'9 500 DH',badge:'badge-hot',btext:'PURA',img:'hw70p',detail:[['Écran','6.8" LTPO OLED 120Hz'],['Processeur','Kirin 9010'],['RAM','12 Go'],['Stockage','256 Go'],['Caméra','50+48+12 MP'],['Batterie','5 050 mAh'],['Charge','100W'],['Réseau','4G']]},
+  {id:'n27',brand:'Honor',name:'Huawei Mate X5',specs:'512 Go · Pliable · 4G',price:'15 000 DH',badge:'badge-hot',btext:'PLIABLE',img:'hwmatex5',detail:[['Écran ext.','6.4" OLED'],['Écran int.','7.85" LTPO OLED'],['Processeur','Kirin 9000s'],['RAM','16 Go'],['Stockage','512 Go'],['Batterie','5 060 mAh'],['Charge','66W'],['Réseau','4G']]},
+  {id:'n28',brand:'Infinix',name:'Infinix Note 40 Pro+',specs:'256 Go · 6.78" · 5G',price:'2 600 DH',badge:'badge-new',btext:'NOUVEAU',img:'note40pp',detail:[['Écran','6.78" AMOLED 144Hz'],['Processeur','Dimensity 6300'],['RAM','12 Go'],['Stockage','256 Go'],['Caméra','108+13+2 MP'],['Batterie','4 600 mAh'],['Charge','100W'],['Réseau','5G']]},
+  {id:'n29',brand:'Infinix',name:'Infinix Hot 50 Pro',specs:'256 Go · 6.78" · 4G',price:'1 500 DH',badge:'badge-new',btext:'HOT DEAL',img:'hot50p',detail:[['Écran','6.78" IPS LCD 90Hz'],['Processeur','Helio G91 Ultimate'],['RAM','8 Go'],['Stockage','256 Go'],['Caméra','108+2 MP'],['Batterie','5 000 mAh'],['Réseau','4G'],['Garantie','1 an']]},
+  {id:'n30',brand:'Infinix',name:'Infinix Zero 40 5G',specs:'256 Go · 6.78" · 5G',price:'2 200 DH',badge:'badge-new',btext:'NOUVEAU',img:'zero40',detail:[['Écran','6.78" AMOLED 144Hz'],['Processeur','Dimensity 8020'],['RAM','12 Go'],['Stockage','256 Go'],['Caméra','108+13+2 MP'],['Batterie','5 000 mAh'],['Charge','70W'],['Réseau','5G']]},
+  {id:'n31',brand:'Oppo',name:'Oppo Find X8 Pro',specs:'256 Go · Hasselblad · 5G',price:'10 500 DH',badge:'badge-hot',btext:'FLAGSHIP',img:'findx8p',detail:[['Écran','6.78" LTPO AMOLED 120Hz'],['Processeur','Dimensity 9400'],['RAM','12 Go'],['Stockage','256 Go'],['Caméra','50+50+6 MP Hasselblad'],['Batterie','5 910 mAh'],['Charge','80W'],['Réseau','5G']]},
+  {id:'n32',brand:'Oppo',name:'Oppo Reno 13 Pro',specs:'256 Go · 6.83" · 5G',price:'5 800 DH',badge:'badge-new',btext:'NOUVEAU',img:'reno13p',detail:[['Écran','6.83" OLED 120Hz'],['Processeur','Dimensity 8350'],['RAM','12 Go'],['Stockage','256 Go'],['Caméra','50+8+50 MP'],['Batterie','5 800 mAh'],['Charge','80W'],['Réseau','5G']]},
+  {id:'n33',brand:'Oppo',name:'OnePlus 13',specs:'256 Go · 6.82" · Hasselblad · 5G',price:'7 500 DH',badge:'badge-hot',btext:'FLAGSHIP',img:'op13',detail:[['Écran','6.82" LTPO AMOLED 120Hz'],['Processeur','Snapdragon 8 Elite'],['RAM','12 Go'],['Stockage','256 Go'],['Caméra','50+50+50 MP Hasselblad'],['Batterie','6 000 mAh'],['Charge','100W'],['Réseau','5G']]},
+  {id:'n34',brand:'Tecno',name:'Tecno Phantom V Fold2',specs:'256 Go · Pliable · 5G',price:'7 500 DH',badge:'badge-hot',btext:'PLIABLE',img:'phantomv2',detail:[['Écran ext.','6.42" AMOLED'],['Écran int.','7.85" AMOLED 120Hz'],['Processeur','Dimensity 9000+'],['RAM','12 Go'],['Stockage','256 Go'],['Batterie','5 000 mAh'],['Réseau','5G'],['Garantie','1 an']]},
+  {id:'n35',brand:'Tecno',name:'Tecno Camon 30 Pro',specs:'256 Go · 6.77" · 5G',price:'2 300 DH',badge:'badge-new',btext:'NOUVEAU',img:'camon30p',detail:[['Écran','6.77" AMOLED 120Hz'],['Processeur','Dimensity 8050'],['RAM','8 Go'],['Stockage','256 Go'],['Caméra','50+50+2 MP'],['Batterie','5 000 mAh'],['Charge','45W'],['Réseau','5G']]},
+  {id:'n36',brand:'Tecno',name:'Tecno Spark 30 Pro',specs:'256 Go · 6.78" · 4G',price:'1 700 DH',badge:'badge-new',btext:'SPARK',img:'spark30p',detail:[['Écran','6.78" AMOLED 120Hz'],['Processeur','Helio G100'],['RAM','8 Go'],['Stockage','256 Go'],['Caméra','50+2 MP'],['Batterie','5 000 mAh'],['Charge','18W'],['Réseau','4G']]},
+  {id:'n37',brand:'Redmi',name:'Xiaomi 15 Ultra',specs:'512 Go · Leica · 5G',price:'12 000 DH',badge:'badge-hot',btext:'LEICA',img:'mi15u',detail:[['Écran','6.73" LTPO OLED 120Hz'],['Processeur','Snapdragon 8 Elite'],['RAM','16 Go'],['Stockage','512 Go'],['Caméra','50+200+50 MP Leica'],['Batterie','6 000 mAh'],['Charge','90W'],['Réseau','5G']]},
+  {id:'n38',brand:'Redmi',name:'Redmi Note 14 Pro+',specs:'512 Go · 6.67" · 5G',price:'3 800 DH',badge:'badge-hot',btext:'TOP VENTE',img:'rn14pp',detail:[['Écran','6.67" OLED 120Hz'],['Processeur','Dimensity 9200+'],['RAM','12 Go'],['Stockage','512 Go'],['Caméra','200+8+2 MP'],['Batterie','6 000 mAh'],['Charge','90W'],['Réseau','5G']]},
+  {id:'n39',brand:'Redmi',name:'Redmi Note 14 Pro',specs:'256 Go · 6.67" · 5G',price:'2 900 DH',badge:'badge-new',btext:'NOUVEAU',img:'rn14p',detail:[['Écran','6.67" OLED 120Hz'],['Processeur','Dimensity 7300'],['RAM','8 Go'],['Stockage','256 Go'],['Caméra','50+8+2 MP'],['Batterie','5 500 mAh'],['Charge','45W'],['Réseau','5G']]},
+  {id:'n40',brand:'Redmi',name:'Poco X6 Pro',specs:'256 Go · 6.67" · 5G',price:'3 200 DH',badge:'badge-hot',btext:'GAMING',img:'pocox6p',detail:[['Écran','6.67" AMOLED 144Hz'],['Processeur','Dimensity 8300'],['RAM','8 Go'],['Stockage','256 Go'],['Caméra','64+8+2 MP'],['Batterie','5 000 mAh'],['Charge','67W'],['Réseau','5G']]},
+  {id:'n41',brand:'Redmi',name:'Redmi 14C',specs:'128 Go · 6.88" · 4G',price:'1 100 DH',badge:'badge-new',btext:'ÉCONOMIQUE',img:'redmi14c',detail:[['Écran','6.88" IPS 90Hz'],['Processeur','Helio G85'],['RAM','4 Go'],['Stockage','128 Go'],['Caméra','50+2 MP'],['Batterie','5 160 mAh'],['Réseau','4G'],['Garantie','1 an']]},
+  {id:'n42',brand:'Realme',name:'Realme GT 7 Pro',specs:'256 Go · 6.78" · 5G',price:'5 500 DH',badge:'badge-new',btext:'GT',img:'gt7p',detail:[['Écran','6.78" LTPO AMOLED 120Hz'],['Processeur','Snapdragon 8 Elite'],['RAM','12 Go'],['Stockage','256 Go'],['Caméra','50+8+50 MP'],['Batterie','6 500 mAh'],['Charge','120W'],['Réseau','5G']]},
+  {id:'n43',brand:'Realme',name:'Realme 14 Pro+',specs:'256 Go · 6.83" · 5G',price:'3 200 DH',badge:'badge-new',btext:'NOUVEAU',img:'re14pp',detail:[['Écran','6.83" OLED 120Hz'],['Processeur','Snapdragon 7s Gen 3'],['RAM','8 Go'],['Stockage','256 Go'],['Caméra','50+8+2 MP'],['Batterie','6 000 mAh'],['Charge','80W'],['Réseau','5G']]},
+  {id:'n44',brand:'Realme',name:'Realme C75',specs:'128 Go · 6.72" · 4G',price:'1 300 DH',badge:'badge-new',btext:'C SÉRIE',img:'rmc75',detail:[['Écran','6.72" IPS 90Hz'],['Processeur','Helio G92 Max'],['RAM','6 Go'],['Stockage','128 Go'],['Caméra','50+0.3 MP'],['Batterie','5 000 mAh'],['Réseau','4G'],['Garantie','1 an']]},
+  {id:'n45',brand:'Itel',name:'Itel P65',specs:'128 Go · 6.56" · 4G',price:'900 DH',badge:'badge-new',btext:'BUDGET',img:'itelp65',detail:[['Écran','6.56" IPS 90Hz'],['Processeur','Unisoc SC9863A1'],['RAM','4 Go'],['Stockage','128 Go'],['Caméra','13+0.3 MP'],['Batterie','6 000 mAh'],['Réseau','4G'],['Garantie','1 an']]},
+  {id:'n46',brand:'Itel',name:'Itel A90',specs:'64 Go · 6.6" · 4G',price:'650 DH',badge:'badge-new',btext:'ENTRÉE',img:'itela90',detail:[['Écran','6.6" IPS'],['Processeur','Unisoc SC9832E'],['RAM','3 Go'],['Stockage','64 Go'],['Caméra','8 MP'],['Batterie','5 000 mAh'],['Réseau','4G'],['Garantie','1 an']]},
+];
+
+const occasion=[
+  {id:'o0',brand:'Apple',name:'iPhone 14 Pro Max',specs:'256 Go · État: Excellent',price:'7 500 DH',badge:'badge-used',btext:'OCCASION',img:'ip14pm',detail:[['Écran','6.7" ProMotion OLED'],['Processeur','Apple A16 Bionic'],['Stockage','256 Go'],['Caméra','48+12+12 MP'],['État','Excellent · 95% batterie'],['Garantie','3 mois OmarTec']]},
+  {id:'o1',brand:'Apple',name:'iPhone 13 Pro',specs:'128 Go · État: Très bon',price:'5 200 DH',badge:'badge-used',btext:'OCCASION',img:'ip13p',detail:[['Processeur','Apple A15 Bionic'],['Stockage','128 Go'],['Caméra','12+12+12 MP'],['État','Très bon · 90%+ batterie'],['Garantie','3 mois OmarTec']]},
+  {id:'o2',brand:'Apple',name:'iPhone 13',specs:'128 Go · État: Bon',price:'3 800 DH',badge:'badge-used',btext:'OCCASION',img:'ip13',detail:[['Processeur','Apple A15 Bionic'],['Stockage','128 Go'],['Caméra','12+12 MP'],['État','Bon · 85%+ batterie'],['Garantie','3 mois OmarTec']]},
+  {id:'o3',brand:'Apple',name:'iPhone 12',specs:'64 Go · État: Bon',price:'2 600 DH',badge:'badge-used',btext:'OCCASION',img:'ip12',detail:[['Processeur','Apple A14 Bionic'],['Stockage','64 Go'],['État','Bon · 85%+ batterie'],['Garantie','3 mois OmarTec']]},
+  {id:'o4',brand:'Apple',name:'iPhone 11',specs:'64 Go · État: Bon',price:'1 800 DH',badge:'badge-used',btext:'OCCASION',img:'ip11',detail:[['Processeur','Apple A13 Bionic'],['Stockage','64 Go'],['État','Bon'],['Garantie','3 mois OmarTec']]},
+  {id:'o5',brand:'Apple',name:'iPhone 14 Pro',specs:'128 Go · État: Très bon',price:'8 800 DH',badge:'badge-used',btext:'OCCASION',img:'ip14p',detail:[['Écran','6.1" ProMotion OLED'],['Processeur','Apple A16 Bionic'],['Stockage','128 Go'],['État','Très bon'],['Garantie','3 mois OmarTec']]},
+  {id:'o6',brand:'Samsung',name:'Galaxy S24 Ultra',specs:'256 Go · État: Excellent',price:'8 900 DH',badge:'badge-used',btext:'OCCASION',img:'s24u',detail:[['Processeur','Snapdragon 8 Gen 3'],['Stockage','256 Go'],['S Pen','Inclus'],['État','Excellent'],['Garantie','3 mois OmarTec']]},
+  {id:'o7',brand:'Samsung',name:'Galaxy S23 Ultra',specs:'256 Go · État: Excellent',price:'8 200 DH',badge:'badge-used',btext:'OCCASION',img:'s23u',detail:[['Processeur','Snapdragon 8 Gen 2'],['Stockage','256 Go'],['S Pen','Inclus'],['Caméra','200 MP'],['État','Excellent'],['Garantie','3 mois OmarTec']]},
+  {id:'o8',brand:'Samsung',name:'Galaxy S23',specs:'256 Go · État: Très bon',price:'3 600 DH',badge:'badge-used',btext:'OCCASION',img:'s23',detail:[['Processeur','Snapdragon 8 Gen 2'],['Stockage','256 Go'],['État','Très bon'],['Garantie','3 mois OmarTec']]},
+  {id:'o9',brand:'Samsung',name:'Galaxy A54',specs:'128 Go · État: Bon',price:'1 800 DH',badge:'badge-used',btext:'OCCASION',img:'a54',detail:[['Processeur','Exynos 1380'],['Stockage','128 Go'],['État','Bon'],['Garantie','3 mois OmarTec']]},
+  {id:'o10',brand:'Oppo',name:'Oppo Reno 11 Pro',specs:'256 Go · État: Bon',price:'2 400 DH',badge:'badge-used',btext:'OCCASION',img:'reno11p',detail:[['Processeur','Dimensity 8200'],['Stockage','256 Go'],['État','Bon'],['Garantie','3 mois OmarTec']]},
+  {id:'o11',brand:'Redmi',name:'Redmi Note 13 Pro',specs:'256 Go · État: Très bon',price:'2 200 DH',badge:'badge-used',btext:'OCCASION',img:'rn13p_occ',detail:[['Caméra','200 MP'],['Stockage','256 Go'],['État','Très bon'],['Garantie','3 mois OmarTec']]},
+];
+
+const accessoires=[
+  {id:'a0',brand:'Accessoire',name:'Coques protection',specs:'Silicone · TPU · Cuir · Toutes marques',price:'80 - 250 DH',badge:'badge-new',btext:'STOCK',img:'acc_coque',detail:[['Matière','Silicone · TPU · Cuir PU'],['Compatibilité','iPhone · Samsung · Xiaomi · Huawei · Oppo'],['Protection','Anti-choc · Anti-rayure'],['Pose','Disponible']]},
+  {id:'a1',brand:'Accessoire',name:'Verre trempé 9H',specs:'Anti-rayures · Toutes marques',price:'50 - 150 DH',badge:'badge-new',btext:'STOCK',img:'acc_verre',detail:[['Dureté','9H'],['Compatibilité','Toutes marques'],['Anti','Rayures · Empreintes'],['Pose','Gratuite en magasin']]},
+  {id:'a2',brand:'Accessoire',name:'Chargeurs rapides 65W',specs:'USB-C · Lightning · GaN',price:'120 - 350 DH',badge:'badge-new',btext:'STOCK',img:'acc',detail:[['Puissance','18W · 33W · 65W · 120W'],['Compatibilité','USB-C · Lightning · Micro-USB'],['Technologie','GaN · PD · QC 3.0']]},
+  {id:'a3',brand:'Accessoire',name:'Écouteurs Bluetooth',specs:'TWS · ANC · Hi-Fi',price:'150 - 1200 DH',badge:'badge-new',btext:'STOCK',img:'acc_earbuds',detail:[['Type','TWS intra-auriculaire · On-ear'],['ANC','Réduction de bruit active'],['Marques','Apple · Samsung · Xiaomi · Haylou']]},
+  {id:'a4',brand:'Oraimo',name:'FreePods Neo',specs:'TWS · ENC · 30h autonomie',price:'159 - 199 DH',badge:'badge-new',btext:'ORAIMO',img:'oraimo_freepods_neo',detail:[['Type','TWS intra-auriculaire'],['Micro','ENC réduction de bruit'],['Autonomie','8h + 22h boîtier = 30h'],['Connexion','Bluetooth 5.3'],['Garantie','1 an Oraimo']]},
+  {id:'a5',brand:'Oraimo',name:'SpaceBuds Air',specs:'TWS · ENC · 36h · Léger 4g',price:'169 - 229 DH',badge:'badge-promo',btext:'BEST',img:'oraimo_spacebuds_air',detail:[['Type','Semi-intra-auriculaire'],['Micro','ENC double microphone'],['Autonomie','9h + 27h boîtier = 36h'],['Poids','4g par écouteur'],['Connexion','Bluetooth 5.4']]},
+  {id:'a6',brand:'Oraimo',name:'SpaceBuds Air+',specs:'ANC · TWS · 40h · Hi-Fi',price:'229 - 299 DH',badge:'badge-hot',btext:'ANC',img:'oraimo_spacebuds_airplus',detail:[['ANC','Réduction active de bruit'],['Type','Semi-intra-auriculaire'],['Autonomie','10h + 30h boîtier = 40h'],['Son','Hi-Fi · basses puissantes'],['Connexion','Bluetooth 5.4']]},
+  {id:'a7',brand:'Oraimo',name:'Traveler 12 Byte',specs:'Power Bank · 12000mAh · 22.5W',price:'245 DH',badge:'badge-new',btext:'PROMO',img:'oraimo_traveler12',detail:[['Capacité','12000 mAh'],['Charge rapide','22.5W entrée & sortie'],['Ports','USB-A + USB-C'],['Affichage','Indicateur LED'],['Garantie','1 an Oraimo']]},
+  {id:'a8',brand:'Oraimo',name:'PowerNova Q21',specs:'Power Bank · 20000mAh · 65W',price:'279 DH',badge:'badge-promo',btext:'65W',img:'oraimo_powernova',detail:[['Capacité','20000 mAh'],['Charge rapide','65W sortie max'],['Ports','2× USB-A + 1× USB-C PD'],['Compatible','Laptops · téléphones · tablettes'],['Garantie','1 an Oraimo']]},
+  {id:'a9',brand:'Oraimo',name:'PowerGaN 451',specs:'Chargeur GaN · 45W · USB-C PD',price:'199 - 249 DH',badge:'badge-new',btext:'GaN',img:'oraimo_powergaN',detail:[['Puissance','45W USB-C Power Delivery'],['Technologie','GaN · compact & léger'],['Compatibilité','iPhone · Samsung · Xiaomi · laptop'],['Ports','USB-C + USB-A'],['Garantie','1 an Oraimo']]},
+];
+
+// Merge localStorage overrides
+(function(){try{const s=localStorage.getItem('otc_products');if(s){const d=JSON.parse(s);if(d.neufs)d.neufs.forEach(p=>{const i=neufs.findIndex(x=>x.id===p.id);if(i>=0)neufs[i]=p;else if(p.active!==false)neufs.push(p);});if(d.occasion)d.occasion.forEach(p=>{const i=occasion.findIndex(x=>x.id===p.id);if(i>=0)occasion[i]=p;else if(p.active!==false)occasion.push(p);});if(d.accessoires)d.accessoires.forEach(p=>{const i=accessoires.findIndex(x=>x.id===p.id);if(i>=0)accessoires[i]=p;else if(p.active!==false)accessoires.push(p);});}}catch(e){}})();
+
+function active(arr){return arr.filter(p=>p.active!==false);}
+
+/* ── RENDER PRODUCT CARD ── */
+function card(p){
+  const src=imgSrc(p);
+  const d=document.createElement('div');
+  d.className='pc';
+  d.innerHTML=`<img src="${src}" alt="${p.name}" onerror="this.src='';this.style.display='none'"/>
+    <span class="pc-bdg ${p.badge}">${p.btext}</span>
+    <div class="pc-b">
+      <div class="pc-brand">${p.brand}</div>
+      <div class="pc-name">${p.name}</div>
+      <div class="pc-specs">${p.specs}</div>
+      <div class="pc-foot">
+        <div class="pc-price">${p.price}</div>
+        <button class="pc-wa" onclick="event.stopPropagation();window.open('${waLink(p.name,p.price)}','_blank')">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.37 5.07L2 22l5.07-1.35C8.5 21.51 10.22 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" fill="#25D366"/><path d="M17 14.8c-.3-.15-1.75-.87-2.02-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.79-1.68-2.09-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.6-.92-2.2-.24-.57-.49-.49-.67-.5H7.5c-.2 0-.52.07-.8.37s-1.2 1.13-1.2 2.63 1.12 2.95 1.27 3.15c.15.2 2.2 3.37 5.37 4.72.75.32 1.33.52 1.79.67.75.24 1.43.2 1.97.12.6-.09 1.75-.72 2-1.41.25-.69.25-1.28.17-1.41-.07-.12-.27-.19-.57-.34z" fill="#fff"/></svg>
+        </button>
+      </div>
+    </div>`;
+  d.onclick=()=>openModal(p);
+  return d;
+}
+
+/* ── RENDER FEATURED CARD (horizontal) ── */
+function featCard(p){
+  const d=document.createElement('div');
+  d.className='fc';
+  d.innerHTML=`<img src="${imgSrc(p)}" alt="${p.name}" onerror="this.src='';this.style.background='rgba(255,255,255,.04)'"/>
+    <div class="fc-b"><div class="fc-brand">${p.brand}</div><div class="fc-name">${p.name}</div><div class="fc-price">${p.price}</div></div>`;
+  d.onclick=()=>openModal(p);
+  return d;
+}
+
+/* ── RENDER GRIDS ── */
+function renderGrid(arr,id){
+  const g=document.getElementById(id);g.innerHTML='';
+  active(arr).forEach(p=>g.appendChild(card(p)));
+}
+function renderFeatured(arr,id){
+  const g=document.getElementById(id);g.innerHTML='';
+  active(arr).slice(0,8).forEach(p=>g.appendChild(featCard(p)));
+}
+
+/* ── BRAND PILLS ── */
+let _brand='Tous';
+function buildPills(){
+  const brands=['Tous',...new Set(active(neufs).map(p=>p.brand))];
+  const c=document.getElementById('brand-pills');c.innerHTML='';
+  brands.forEach(b=>{
+    const d=document.createElement('div');
+    d.className='pill'+(b===_brand?' on':'');
+    d.textContent=b;
+    d.onclick=()=>{_brand=b;buildPills();filterNeufs();};
+    c.appendChild(d);
+  });
+}
+function filterNeufs(){
+  const arr=_brand==='Tous'?active(neufs):active(neufs).filter(p=>p.brand===_brand);
+  const g=document.getElementById('grid-neufs');g.innerHTML='';
+  arr.forEach(p=>g.appendChild(card(p)));
+}
+
+/* ── MODAL ── */
+function openModal(p){
+  const m=document.getElementById('modal');
+  document.getElementById('m-img').src=imgSrc(p);
+  document.getElementById('m-brand').textContent=p.brand;
+  document.getElementById('m-name').textContent=p.name;
+  document.getElementById('m-specs').textContent=p.specs;
+  document.getElementById('m-price').textContent=p.price;
+  document.getElementById('m-specs-grid').innerHTML=(p.detail||[]).map(r=>`<div class="m-si"><div class="m-sk">${r[0]}</div><div class="m-sv">${r[1]}</div></div>`).join('');
+  document.getElementById('m-wa-btn').onclick=()=>window.open(waLink(p.name,p.price),'_blank');
+  m.classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('on');
+  document.body.style.overflow='';
+}
+
+/* ── TAB NAVIGATION ── */
+const tabMap={home:'t-home',neufs:'t-neufs',occasion:'t-occ',acc:'t-acc',rep:'t-rep'};
+function goTab(t){
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('on'));
+  document.getElementById(tabMap[t]).classList.add('on');
+  document.querySelectorAll('.ni').forEach(el=>el.classList.toggle('on',el.dataset.tab===t));
+  // scroll to top
+  const el=document.getElementById(tabMap[t]);if(el)el.scrollTop=0;
+}
+
+/* ── SEARCH ── */
+function openSrch(){
+  document.getElementById('srch').classList.add('on');
+  setTimeout(()=>document.getElementById('srch-inp').focus(),80);
+}
+function closeSrch(){
+  document.getElementById('srch').classList.remove('on');
+  document.getElementById('srch-inp').value='';
+  document.getElementById('srch-res').innerHTML='<div class="srch-hint">Tapez pour rechercher…</div>';
+}
+function closeSrchOut(e){if(e.target===document.getElementById('srch'))closeSrch();}
+function doSrch(){
+  const q=document.getElementById('srch-inp').value.trim().toLowerCase();
+  const box=document.getElementById('srch-res');
+  if(!q){box.innerHTML='<div class="srch-hint">Tapez pour rechercher…</div>';return;}
+  const cats=[{arr:active(neufs),label:'Neufs'},{arr:active(occasion),label:'Occasion'},{arr:active(accessoires),label:'Accessoires'}];
+  let html='';let n=0;
+  cats.forEach(({arr,label})=>{
+    const hits=arr.filter(p=>(p.name+' '+p.brand+' '+p.specs).toLowerCase().includes(q));
+    if(!hits.length)return;
+    html+=`<div class="srch-cat">${label}</div>`;
+    hits.forEach(p=>{n++;const src=imgSrc(p);
+      html+=`<div class="srch-item" onclick="closeSrch();openModal(window._sp_${p.id.replace(/-/g,'_')})">
+        <img src="${src}" alt="${p.name}" onerror="this.style.display='none'"/>
+        <div class="srch-info"><div class="srch-name">${p.name}</div><div class="srch-sub">${p.brand} · ${p.specs}</div></div>
+        <div class="srch-price">${p.price}</div>
+      </div>`;
+      window[`_sp_${p.id.replace(/-/g,'_')}`]=p;
+    });
+  });
+  box.innerHTML=n?html:'<div class="srch-hint" style="padding:24px">Aucun résultat pour "<strong>'+q+'</strong>"</div>';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeSrch();}});
+
+/* ── INIT ── */
+window.addEventListener('load',()=>{
+  // Build all tabs
+  renderFeatured(neufs,'home-top');
+  renderFeatured(occasion,'home-occ');
+  renderFeatured(accessoires,'home-acc');
+  buildPills();filterNeufs();
+  renderGrid(occasion,'grid-occ');
+  renderGrid(accessoires,'grid-acc');
+  // Show app
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('out');
+    document.getElementById('app').classList.add('ready');
+  },1400);
+});
+</script>
+</body>
+</html>
